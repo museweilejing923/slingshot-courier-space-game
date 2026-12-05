@@ -34,7 +34,9 @@ export function applyShot(state, shotName) {
   if (shotName === 'cover') {
     state.mode = 'title';
     state.time = 8;
-    state.heroT = 0.58;
+    // heroT 0.62 parks the big courier on the giant's bright limb, clear
+    // of the fuel badge below and the title block beside it.
+    state.heroT = 0.62;
     state.fuel = 74;
     state.credits = 160;
     state.daysLeft = 19;
@@ -75,9 +77,10 @@ export function applyShot(state, shotName) {
     ]);
   } else if (shotName === 'scan') {
     state.mode = 'planet';
-    // Time 15.8 puts the orbiting courier just off the disc's right edge,
-    // big and clear of the banner above and the info panel beside it.
-    state.time = 15.8;
+    // Time 3.4 swings the orbiting courier low over the disc's bright
+    // limb: the enlarged ship stays clear of the banner above, the info
+    // panel beside it, and the buttons below.
+    state.time = 3.4;
     state.location = 'tideglass';
     state.fuel = 41;
     state.credits = 96;

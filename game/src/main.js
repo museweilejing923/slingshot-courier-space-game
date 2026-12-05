@@ -24,7 +24,7 @@ export function createGame(seed) {
     rngCounter: 0,
     mode: 'title',
     time: 0,
-    heroT: 0.58,
+    heroT: 0.62,
     fuel: START.fuel,
     fuelMax: START.fuelMax,
     cargo: [],

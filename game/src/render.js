@@ -435,17 +435,18 @@ export function drawMapLabel(ctx, cx, cy, text, accent, size = 16) {
   return w;
 }
 
-/** Speed streaks trailing a fast ship: short lines opposite the heading. */
+/** Speed streaks trailing a fast ship: bold lines opposite the heading so
+ * thrust and drift read even when the frame is shrunk to a thumbnail. */
 export function drawSpeedLines(ctx, x, y, angle, scale = 1, count = 6) {
   ctx.save();
   ctx.lineCap = 'round';
   for (let i = 0; i < count; i++) {
-    const off = (i - (count - 1) / 2) * 11 * scale;
-    const len = (44 + (i % 3) * 16) * scale;
-    const bx = x - Math.cos(angle) * 22 * scale + Math.cos(angle + 1.57) * off;
-    const by = y - Math.sin(angle) * 22 * scale + Math.sin(angle + 1.57) * off;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,217,77,0.75)' : 'rgba(55,224,255,0.65)';
-    ctx.lineWidth = 2.2 * scale;
+    const off = (i - (count - 1) / 2) * 13 * scale;
+    const len = (62 + (i % 3) * 22) * scale;
+    const bx = x - Math.cos(angle) * 24 * scale + Math.cos(angle + 1.57) * off;
+    const by = y - Math.sin(angle) * 24 * scale + Math.sin(angle + 1.57) * off;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(255,217,77,0.9)' : 'rgba(55,224,255,0.8)';
+    ctx.lineWidth = 3.4 * scale;
     ctx.beginPath();
     ctx.moveTo(bx, by);
     ctx.lineTo(bx - Math.cos(angle) * len, by - Math.sin(angle) * len);
@@ -460,19 +461,21 @@ export function drawShip(ctx, x, y, angle, scale = 1, boost = false) {
   ctx.rotate(angle);
   ctx.scale(scale, scale);
   if (boost) {
-    // Engine flame: a bright teardrop behind the hull so thrust reads at a glance.
-    const flame = ctx.createRadialGradient(-18, 0, 1, -18, 0, 30);
+    // Engine flame: a long bright teardrop behind the hull so thrust reads
+    // at a glance, even in a small frame.
+    const flame = ctx.createRadialGradient(-20, 0, 1, -20, 0, 48);
     flame.addColorStop(0, '#fff3b0');
-    flame.addColorStop(0.4, '#ffb347');
+    flame.addColorStop(0.35, '#ffb347');
+    flame.addColorStop(0.7, 'rgba(255,140,60,0.55)');
     flame.addColorStop(1, 'rgba(255,107,107,0)');
     ctx.fillStyle = flame;
     ctx.beginPath();
-    ctx.moveTo(-14, -5);
-    ctx.quadraticCurveTo(-34, 0, -14, 5);
+    ctx.moveTo(-14, -7);
+    ctx.quadraticCurveTo(-56, 0, -14, 7);
     ctx.closePath();
     ctx.fill();
   }
-  const glowR = boost ? 26 : 14;
+  const glowR = boost ? 38 : 18;
   const glow = ctx.createRadialGradient(-16, 0, 1, -16, 0, glowR);
   glow.addColorStop(0, boost ? '#ffd94d' : '#7fe7f2');
   glow.addColorStop(1, 'rgba(55,224,255,0)');
@@ -494,8 +497,8 @@ export function drawShip(ctx, x, y, angle, scale = 1, boost = false) {
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#eaf2ff';
-  ctx.strokeStyle = '#5d7896';
-  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = '#3d5a80';
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(20, 0);
   ctx.quadraticCurveTo(8, -8, -8, -7);
@@ -521,17 +524,17 @@ export function drawSlingshotArc(ctx, route, style, progress = 1) {
   ctx.save();
   if (style === 'selected') {
     ctx.strokeStyle = C.cyan;
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 7.5;
     ctx.shadowColor = C.cyan;
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 20;
   } else if (style === 'flown') {
     ctx.strokeStyle = C.cyan;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 6;
   } else {
-    ctx.strokeStyle = '#5f7fb8';
-    ctx.lineWidth = 2.5;
-    ctx.globalAlpha = 0.55;
-    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = '#7d9cd6';
+    ctx.lineWidth = 3.5;
+    ctx.globalAlpha = 0.75;
+    ctx.setLineDash([7, 6]);
   }
   ctx.beginPath();
   const upto = Math.max(1, Math.floor(steps * progress));
@@ -549,8 +552,8 @@ export function drawSlingshotArc(ctx, route, style, progress = 1) {
     ctx.fillStyle = style === 'selected' ? C.cyan : '#5f7fb8';
     ctx.beginPath();
     ctx.moveTo(end.x, end.y);
-    ctx.lineTo(end.x - Math.cos(ang - 0.42) * 13, end.y - Math.sin(ang - 0.42) * 13);
-    ctx.lineTo(end.x - Math.cos(ang + 0.42) * 13, end.y - Math.sin(ang + 0.42) * 13);
+    ctx.lineTo(end.x - Math.cos(ang - 0.42) * 18, end.y - Math.sin(ang - 0.42) * 18);
+    ctx.lineTo(end.x - Math.cos(ang + 0.42) * 18, end.y - Math.sin(ang + 0.42) * 18);
     ctx.closePath();
     ctx.fill();
   }
@@ -576,22 +579,22 @@ export function drawRouteCards(ctx, state) {
     ctx.shadowBlur = 0;
 
     ctx.textAlign = 'left';
-    ctx.font = font(800, 21);
+    ctx.font = font(800, 24);
     ctx.fillStyle = selected ? C.cyan : C.text;
-    ctx.fillText(ROUTE_KINDS[route.kind].label, rect.x + 16, rect.y + 30);
-    ctx.font = font(600, 12);
+    ctx.fillText(ROUTE_KINDS[route.kind].label, rect.x + 16, rect.y + 32);
+    ctx.font = font(600, 13);
     ctx.fillStyle = C.dim;
-    ctx.fillText(ROUTE_KINDS[route.kind].tagline, rect.x + 16, rect.y + 48);
+    ctx.fillText(ROUTE_KINDS[route.kind].tagline, rect.x + 16, rect.y + 52);
 
-    ctx.font = font(800, 40);
+    ctx.font = font(800, 48);
     ctx.fillStyle = affordable ? C.text : C.red;
-    ctx.fillText(String(route.fuel), rect.x + 16, rect.y + 82);
+    ctx.fillText(String(route.fuel), rect.x + 16, rect.y + 86);
     const fuelWidth = ctx.measureText(String(route.fuel)).width;
-    ctx.font = font(700, 14);
+    ctx.font = font(700, 15);
     ctx.fillStyle = C.dim;
-    ctx.fillText('FUEL', rect.x + 16 + fuelWidth + 6, rect.y + 82);
+    ctx.fillText('FUEL', rect.x + 16 + fuelWidth + 6, rect.y + 86);
 
-    ctx.font = font(800, 19);
+    ctx.font = font(800, 22);
     ctx.fillStyle = C.amber;
     ctx.textAlign = 'right';
     ctx.fillText(`${route.days} DAY${route.days > 1 ? 'S' : ''}`, rect.x + rect.w - 16, rect.y + 84);
@@ -674,61 +677,53 @@ function drawStarMap(ctx, state) {
     drawPlanetDisc(ctx, planet, planet.x, planet.y, planet.radius, state.time);
     if (isTarget) {
       ctx.strokeStyle = C.cyan;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(planet.x, planet.y, planet.radius + 34, 0, 6.283);
+      ctx.arc(planet.x, planet.y, planet.radius + 36, 0, 6.283);
       ctx.stroke();
     }
   }
 
   if (flying) {
     const pose = shipPose(state);
+    // Thrust particles shed along the arc: fat glowing motes with a short
+    // drift streak each, so the burn reads as motion, not decoration.
     for (const p of state.flight.particles) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife) * 0.8;
+      const fade = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = fade * 0.9;
+      ctx.strokeStyle = isBoosting(state.flight) ? C.gold : C.cyan;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x - p.vx * 0.16, p.y - p.vy * 0.16);
+      ctx.stroke();
       ctx.fillStyle = isBoosting(state.flight) ? C.gold : C.cyan;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, 6.283);
+      ctx.arc(p.x, p.y, 2.5 + fade * 3.5, 0, 6.283);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    if (isBoosting(state.flight)) {
-      ctx.strokeStyle = 'rgba(255,217,77,0.7)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 5; i++) {
-        const off = (i - 2) * 12;
-        const bx = pose.x - Math.cos(pose.angle) * 40 + Math.cos(pose.angle + 1.57) * off;
-        const by = pose.y - Math.sin(pose.angle) * 40 + Math.sin(pose.angle + 1.57) * off;
-        ctx.beginPath();
-        ctx.moveTo(bx, by);
-        ctx.lineTo(bx - Math.cos(pose.angle) * 34, by - Math.sin(pose.angle) * 34);
-        ctx.stroke();
-      }
-    }
-    drawShip(ctx, pose.x, pose.y, pose.angle, 1.5, isBoosting(state.flight));
+    if (isBoosting(state.flight)) drawSpeedLines(ctx, pose.x, pose.y, pose.angle, 1.9, 7);
+    drawShip(ctx, pose.x, pose.y, pose.angle, 2.7, isBoosting(state.flight));
     drawFlightBar(ctx, state);
-  } else {
-    const here = nodeById(state.location);
-    if (here) {
-      const angle = state.location === 'station' ? -0.6 : Math.atan2(STATION.y - here.y, STATION.x - here.x);
-      drawShip(ctx, here.x + Math.cos(angle - 1.57) * (here.radius + 24), here.y + Math.sin(angle - 1.57) * (here.radius + 24), angle, 1.35, false);
-    }
   }
 
   // Pass 2: every label last, on dark pills that sit clear of the rings —
   // name pill below the well, price pill above it, spot dots under the name.
-  drawMapLabel(ctx, STATION.x, STATION.y + 60, 'HOME STATION', '#3d5a8f', 15);
-  if (state.cargo.length > 0) drawMapLabel(ctx, STATION.x - 15, STATION.y + 86, 'DELIVER HERE', C.green, 12);
+  // Type runs large: the map must stay readable shrunk to a thumbnail.
+  drawMapLabel(ctx, STATION.x, STATION.y + 62, 'HOME STATION', '#3d5a8f', 17);
+  if (state.cargo.length > 0) drawMapLabel(ctx, STATION.x - 15, STATION.y + 90, 'DELIVER HERE', C.green, 14);
   for (const planet of visiblePlanets(state)) {
     const isTarget = state.targetId === planet.id;
     const ps = state.planetState[planet.id];
-    drawMapLabel(ctx, planet.x, planet.y - planet.radius - 22, `${planet.sampleValue} CR`, '#6b5a1f', 12);
+    drawMapLabel(ctx, planet.x, planet.y - planet.radius - 24, `${planet.sampleValue} CR`, '#6b5a1f', 15);
     drawMapLabel(
-      ctx, planet.x, planet.y + planet.radius + 28,
-      planet.name.toUpperCase(), isTarget ? C.cyan : planet.colors.accent, 16,
+      ctx, planet.x, planet.y + planet.radius + 30,
+      planet.name.toUpperCase(), isTarget ? C.cyan : planet.colors.accent, 20,
     );
     for (let i = 0; i < START.spotsPerPlanet; i++) {
       ctx.beginPath();
-      ctx.arc(planet.x - 14 + i * 14, planet.y + planet.radius + 48, 4, 0, 6.283);
+      ctx.arc(planet.x - 16 + i * 16, planet.y + planet.radius + 52, 5.5, 0, 6.283);
       ctx.fillStyle = ps && i < ps.spotsLeft ? C.green : '#2a3d66';
       ctx.fill();
     }
@@ -746,15 +741,40 @@ function drawStarMap(ctx, state) {
     }
   }
 
+  // Parked courier last, big and clear of the pills: the ship is the
+  // player's piece on this board and must read at any size.
+  if (!flying) {
+    const here = nodeById(state.location);
+    if (here) {
+      const angle = state.location === 'station' ? -0.6 : Math.atan2(STATION.y - here.y, STATION.x - here.x);
+      // At the station the courier parks north-west in the one gap clear
+      // of Pale Moon's price pill and Verdant's disc; elsewhere it parks
+      // off the node's shoulder toward home.
+      const parkDist = here.radius + 54;
+      const px = state.location === 'station' ? here.x - 24 : here.x + Math.cos(angle - 1.57) * parkDist;
+      const py = state.location === 'station' ? here.y - 72 : here.y + Math.sin(angle - 1.57) * parkDist;
+      drawShip(ctx, px, py, angle, 2.3, false);
+    }
+  }
+
   if (state.mode === 'map') {
     if (state.routes && state.routes.length > 0) {
       const target = nodeById(state.targetId);
-      ctx.font = font(800, 19);
+      ctx.font = font(800, 22);
       ctx.fillStyle = C.text;
       ctx.textAlign = 'left';
       const label = state.targetId === 'station'
         ? 'TARGET: HOME STATION — deliver cargo, refuel'
-        : `TARGET: ${target.name.toUpperCase()} — samples ${target.sampleValue} CR · ${state.planetState[target.id]?.spotsLeft ?? 0} spots left`;
+        : `TARGET: ${target.name.toUpperCase()} · ${target.sampleValue} CR · ${state.planetState[target.id]?.spotsLeft ?? 0} SPOTS LEFT`;
+      // Dark backing so the far-row spot dots never strike through the line.
+      const labelW = ctx.measureText(label).width;
+      roundRect(ctx, 14, 534, labelW + 20, 27, 8);
+      ctx.fillStyle = 'rgba(5,10,24,0.88)';
+      ctx.fill();
+      ctx.strokeStyle = C.panelEdge;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = C.text;
       ctx.fillText(label, 24, 552);
       drawRouteCards(ctx, state);
     } else {
@@ -777,12 +797,12 @@ function drawFlightBar(ctx, state) {
   ctx.fill();
   ctx.strokeStyle = C.panelEdge;
   ctx.stroke();
-  ctx.font = font(800, 24);
+  ctx.font = font(800, 28);
   ctx.fillStyle = C.text;
   ctx.textAlign = 'left';
-  ctx.fillText(`EN ROUTE TO ${dest}`, 44, 622);
+  ctx.fillText(`EN ROUTE TO ${dest}`, 44, 624);
   if (isBoosting(state.flight)) {
-    ctx.font = font(800, 20);
+    ctx.font = font(800, 23);
     ctx.fillStyle = C.gold;
     ctx.fillText('GRAVITY BOOST!', 44, 650);
   }
@@ -812,24 +832,33 @@ export function drawCover(ctx, state) {
 
   drawPlanetDisc(ctx, hero, hero.x, hero.y, hero.radius, state.time);
 
-  const t = state.heroT ?? 0.58;
+  const t = state.heroT ?? 0.62;
   drawSlingshotArc(ctx, HERO_ROUTE, 'selected');
-  // Thrust particles shed along the bend, largest and brightest at the ship.
-  for (let i = 1; i <= 22; i++) {
-    const p = routeArcPoint(HERO_ROUTE, Math.max(0, t - i * 0.011));
-    ctx.globalAlpha = 0.85 * (1 - i / 23);
-    ctx.fillStyle = i < 7 ? C.gold : C.cyan;
+  // Thrust trail shed along the bend: fat motes with drift streaks,
+  // largest and brightest at the ship, so the burn survives shrinking.
+  for (let i = 1; i <= 30; i++) {
+    const p = routeArcPoint(HERO_ROUTE, Math.max(0, t - i * 0.012));
+    const fade = 1 - i / 31;
+    ctx.globalAlpha = 0.9 * fade;
+    ctx.strokeStyle = i < 9 ? C.gold : C.cyan;
+    ctx.lineWidth = 2 + fade * 3;
+    const back = routeArcAngle(HERO_ROUTE, Math.max(0, t - i * 0.012)) + Math.PI;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 6 - i * 0.2, 0, 6.283);
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.cos(back) * (10 + fade * 16), p.y + Math.sin(back) * (10 + fade * 16));
+    ctx.stroke();
+    ctx.fillStyle = i < 9 ? C.gold : C.cyan;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2 + fade * 7, 0, 6.283);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
   const shipPos = routeArcPoint(HERO_ROUTE, t);
   const shipAngle = routeArcAngle(HERO_ROUTE, t);
-  drawSpeedLines(ctx, shipPos.x, shipPos.y, shipAngle, 1.6, 7);
-  drawShip(ctx, shipPos.x, shipPos.y, shipAngle, 3.0, true);
-  drawMapLabel(ctx, hero.x, hero.y + hero.radius + 50, 'STORMKING · GRAVITY WELL', stormking.colors.accent, 16);
-  pill(ctx, 356, 448, 'SLINGSHOT −38% FUEL', '#123d24', C.green, 22);
+  drawSpeedLines(ctx, shipPos.x, shipPos.y, shipAngle, 2.0, 8);
+  drawShip(ctx, shipPos.x, shipPos.y, shipAngle, 4.4, true);
+  drawMapLabel(ctx, hero.x, hero.y + hero.radius + 52, 'STORMKING · GRAVITY WELL', stormking.colors.accent, 18);
+  pill(ctx, 348, 452, 'SLINGSHOT −38% FUEL', '#123d24', C.green, 25);
   ctx.font = font(700, 14);
   ctx.fillStyle = C.dim;
   ctx.textAlign = 'left';
@@ -842,17 +871,17 @@ export function drawCover(ctx, state) {
   ctx.fillText('SLINGSHOT', 28, 152);
   ctx.fillStyle = C.cyan;
   ctx.fillText('COURIER', 28, 220);
-  ctx.font = font(700, 23);
+  ctx.font = font(700, 27);
   ctx.fillStyle = C.text;
-  ctx.fillText('Bend around planets. Spend less fuel.', 28, 262);
-  ctx.fillText('Deliver more.', 28, 292);
-  pill(ctx, 28, 312, '9 PLANETS + 1 HIDDEN · 3 ROUTES EACH · 30 DAYS', '#10244a', C.cyan, 18);
-  ctx.font = font(600, 17);
+  ctx.fillText('Bend around planets. Spend less fuel.', 28, 264);
+  ctx.fillText('Deliver more.', 28, 298);
+  pill(ctx, 28, 316, '9 PLANETS + 1 HIDDEN · 3 ROUTES EACH · 30 DAYS', '#10244a', C.cyan, 20);
+  ctx.font = font(600, 19);
   ctx.fillStyle = C.dim;
-  ctx.fillText('Deliver 6 sample hauls before the days run out.', 28, 392);
-  ctx.fillText('Scan planets, find discoveries, outsmart the storm.', 28, 418);
+  ctx.fillText('Deliver 6 sample hauls in 30 days.', 28, 388);
+  ctx.fillText('Scan, discover, outsmart the storm.', 28, 414);
 
-  ctx.font = font(600, 15);
+  ctx.font = font(600, 16);
   ctx.fillStyle = C.dim;
   ctx.textAlign = 'center';
   ctx.fillText('Mouse: click planet + route card · Arrows: target · 1/2/3: route · Enter: launch · Space: scan · R: restart · M: mute', WORLD.map.x + WORLD.map.w / 2, 580);
@@ -874,42 +903,44 @@ export function drawPlanetCloseup(ctx, state) {
     const x = cx + mx * r;
     const y = cy + my * r;
     if (i < revealed) {
-      // Sample marker with a halo so the find glows against the planet disc.
-      const halo = ctx.createRadialGradient(x, y, 2, x, y, 30);
-      halo.addColorStop(0, 'rgba(255,217,77,0.55)');
+      // Sample marker with a halo so the find glows against the planet disc:
+      // a big gold diamond in a ring, the scan's landing spot at a glance.
+      const halo = ctx.createRadialGradient(x, y, 2, x, y, 44);
+      halo.addColorStop(0, 'rgba(255,217,77,0.6)');
       halo.addColorStop(1, 'rgba(255,217,77,0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(x, y, 30, 0, 6.283);
+      ctx.arc(x, y, 44, 0, 6.283);
       ctx.fill();
       ctx.save();
       ctx.shadowColor = C.gold;
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 18;
       ctx.fillStyle = C.gold;
       ctx.beginPath();
-      ctx.moveTo(x, y - 14);
-      ctx.lineTo(x + 11, y);
-      ctx.lineTo(x, y + 14);
-      ctx.lineTo(x - 11, y);
+      ctx.moveTo(x, y - 20);
+      ctx.lineTo(x + 16, y);
+      ctx.lineTo(x, y + 20);
+      ctx.lineTo(x - 16, y);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
       ctx.strokeStyle = C.gold;
-      ctx.lineWidth = 2.5;
-      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = 3.5;
+      ctx.globalAlpha = 0.95;
       ctx.beginPath();
-      ctx.arc(x, y, 21, 0, 6.283);
+      ctx.arc(x, y, 29, 0, 6.283);
       ctx.stroke();
       ctx.globalAlpha = 1;
     } else {
-      ctx.font = font(800, 22);
-      ctx.fillStyle = 'rgba(234,242,255,0.75)';
+      ctx.font = font(800, 26);
+      ctx.fillStyle = 'rgba(234,242,255,0.85)';
       ctx.textAlign = 'center';
-      ctx.fillText('?', x, y + 8);
-      ctx.strokeStyle = 'rgba(234,242,255,0.4)';
-      ctx.setLineDash([4, 4]);
+      ctx.fillText('?', x, y + 9);
+      ctx.strokeStyle = 'rgba(234,242,255,0.5)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
       ctx.beginPath();
-      ctx.arc(x, y, 16, 0, 6.283);
+      ctx.arc(x, y, 20, 0, 6.283);
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -929,33 +960,33 @@ export function drawPlanetCloseup(ctx, state) {
   const sx = cx + Math.cos(orbitA) * (r + 58);
   const sy = cy + Math.sin(orbitA) * (r + 58) * 0.62;
   const scanning = Boolean(state.scanAnim && state.scanAnim.active);
-  drawSpeedLines(ctx, sx, sy, orbitA + 1.57, 1.1, 5);
-  drawShip(ctx, sx, sy, orbitA + 1.57, 2.3, scanning);
+  drawSpeedLines(ctx, sx, sy, orbitA + 1.57, 1.9, 7);
+  drawShip(ctx, sx, sy, orbitA + 1.57, 3.4, scanning);
 
   if (scanning) {
     const st = state.scanAnim.t;
     ctx.save();
     ctx.strokeStyle = C.cyan;
     ctx.shadowColor = C.cyan;
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 24;
     ctx.globalAlpha = Math.max(0, 1 - st * 0.55);
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 11;
     ctx.beginPath();
     ctx.arc(cx, cy, 30 + st * 380, 0, 6.283);
     ctx.stroke();
     ctx.globalAlpha = Math.max(0, 0.85 - st * 0.4);
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.arc(cx, cy, 30 + st * 230, 0, 6.283);
     ctx.stroke();
     ctx.globalAlpha = Math.max(0, 0.6 - st * 0.3);
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.arc(cx, cy, 30 + st * 110, 0, 6.283);
     ctx.stroke();
     // Scan beam from the ship's nose down to the survey spot.
-    ctx.globalAlpha = 0.75;
-    ctx.lineWidth = 3.5;
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.lineTo(cx, cy);
@@ -971,21 +1002,21 @@ export function drawPlanetCloseup(ctx, state) {
   ctx.strokeStyle = C.panelEdge;
   ctx.stroke();
   ctx.textAlign = 'left';
-  ctx.font = font(800, 34);
+  ctx.font = font(800, 40);
   ctx.fillStyle = C.text;
-  ctx.fillText(planet.name.toUpperCase(), px + 20, 152);
-  ctx.font = font(700, 14);
+  ctx.fillText(planet.name.toUpperCase(), px + 20, 156);
+  ctx.font = font(700, 15);
   ctx.fillStyle = planet.colors.accent;
-  ctx.fillText(planet.tier === 1 ? 'NEAR RING' : planet.tier === 2 ? 'MIDDLE RING' : 'FAR RING', px + 20, 176);
-  ctx.font = font(600, 15);
+  ctx.fillText(planet.tier === 1 ? 'NEAR RING' : planet.tier === 2 ? 'MIDDLE RING' : 'FAR RING', px + 20, 182);
+  ctx.font = font(600, 16);
   ctx.fillStyle = '#b9c9e8';
-  wrapText(ctx, planet.blurb, 312).slice(0, 3).forEach((line, i) => ctx.fillText(line, px + 20, 202 + i * 20));
+  wrapText(ctx, planet.blurb, 312).slice(0, 3).forEach((line, i) => ctx.fillText(line, px + 20, 208 + i * 21));
 
   const row = (y, label, value, color = C.text) => {
-    ctx.font = font(700, 13);
+    ctx.font = font(700, 14);
     ctx.fillStyle = C.dim;
     ctx.fillText(label, px + 20, y);
-    ctx.font = font(800, 21);
+    ctx.font = font(800, 25);
     ctx.fillStyle = color;
     ctx.textAlign = 'right';
     ctx.fillText(value, px + 332, y + 2);
@@ -1032,18 +1063,18 @@ export function drawSettlement(ctx, state) {
     ctx.strokeStyle = entry.visited ? C.green : C.panelEdge;
     ctx.stroke();
     if (entry.locked) {
-      ctx.font = font(800, 30);
+      ctx.font = font(800, 34);
       ctx.fillStyle = C.dim;
       ctx.textAlign = 'center';
-      ctx.fillText('?', x + 54, y + 58);
+      ctx.fillText('?', x + 54, y + 60);
     } else {
-      drawPlanetDisc(ctx, entry.planet, x + 54, y + 42, 26, state.time);
+      drawPlanetDisc(ctx, entry.planet, x + 54, y + 44, 33, state.time);
     }
-    ctx.font = font(700, 13);
+    ctx.font = font(700, 15);
     ctx.fillStyle = C.text;
     ctx.textAlign = 'center';
-    ctx.fillText(entry.locked ? 'HIDDEN' : entry.planet.name.toUpperCase(), x + 54, y + 92);
-    ctx.font = font(800, 12);
+    ctx.fillText(entry.locked ? 'HIDDEN' : entry.planet.name.toUpperCase(), x + 54, y + 94);
+    ctx.font = font(800, 14);
     ctx.fillStyle = entry.visited ? C.green : C.dim;
     ctx.fillText(entry.visited ? '✓ STAMPED' : entry.locked ? 'LOCKED' : 'UNVISITED', x + 54, y + 112);
   });
