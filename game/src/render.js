@@ -460,61 +460,98 @@ export function drawShip(ctx, x, y, angle, scale = 1, boost = false) {
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.scale(scale, scale);
-  if (boost) {
-    // Engine flame: a long bright teardrop behind the hull so thrust reads
-    // at a glance, even in a small frame.
-    const flame = ctx.createRadialGradient(-20, 0, 1, -20, 0, 48);
-    flame.addColorStop(0, '#fff3b0');
-    flame.addColorStop(0.35, '#ffb347');
-    flame.addColorStop(0.7, 'rgba(255,140,60,0.55)');
-    flame.addColorStop(1, 'rgba(255,107,107,0)');
-    ctx.fillStyle = flame;
+  // Rocket courier: pointed nose, round porthole, swept rear fins and a
+  // layered exhaust flame, so the silhouette reads as a ship at a glance
+  // and the burn stays visible when the frame shrinks to a thumbnail.
+  const flameLen = boost ? 72 : 15;
+  const flameWid = boost ? 13 : 6;
+  // Exhaust trail: fading motes shed behind the nozzle (drift). A parked
+  // ship idles with a stub flame only, so it never strikes through labels.
+  for (let i = 0; i < (boost ? 7 : 3); i++) {
+    const d = 30 + i * (boost ? 13 : 8);
+    const r = Math.max(1.2, (boost ? 6.5 : 4) - i * 0.7);
+    ctx.globalAlpha = 0.75 - i * 0.09;
+    ctx.fillStyle = i < 3 ? '#ffb347' : '#37e0ff';
     ctx.beginPath();
-    ctx.moveTo(-14, -7);
-    ctx.quadraticCurveTo(-56, 0, -14, 7);
+    ctx.arc(-d, (i % 2 === 0 ? -1 : 1) * i * 0.9, r, 0, 6.283);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // Layered flame: orange outer tongue, yellow mid, white-hot core.
+  const layers = [
+    [flameLen, flameWid, '#ff7b3c'],
+    [flameLen * 0.68, flameWid * 0.62, '#ffb347'],
+    [flameLen * 0.4, flameWid * 0.34, '#fff3b0'],
+  ];
+  for (const [len, wid, color] of layers) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-15, -wid);
+    ctx.quadraticCurveTo(-15 - len * 0.55, -wid * 0.35, -15 - len, 0);
+    ctx.quadraticCurveTo(-15 - len * 0.55, wid * 0.35, -15, wid);
     ctx.closePath();
     ctx.fill();
   }
-  const glowR = boost ? 38 : 18;
+  const glowR = boost ? 34 : 16;
   const glow = ctx.createRadialGradient(-16, 0, 1, -16, 0, glowR);
-  glow.addColorStop(0, boost ? '#ffd94d' : '#7fe7f2');
+  glow.addColorStop(0, boost ? 'rgba(255,217,77,0.85)' : 'rgba(127,231,242,0.7)');
   glow.addColorStop(1, 'rgba(55,224,255,0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(-16, 0, glowR, 0, 6.283);
   ctx.fill();
-  ctx.fillStyle = '#ffb347';
+  // Swept fins: big orange triangles at the rear, dark outline.
+  ctx.fillStyle = '#ff8c42';
+  ctx.strokeStyle = '#22365e';
+  ctx.lineWidth = 2;
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(-2, s * 7);
+    ctx.lineTo(-22, s * 21);
+    ctx.lineTo(-18, s * 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  // Hull: pointed nose cone, straight body, flared nozzle at the rear.
+  ctx.fillStyle = '#f4f8ff';
+  ctx.strokeStyle = '#22365e';
+  ctx.lineWidth = 2.6;
   ctx.beginPath();
-  ctx.moveTo(-6, -4);
-  ctx.lineTo(-16, -13);
-  ctx.lineTo(-13, -3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-6, 4);
-  ctx.lineTo(-16, 13);
-  ctx.lineTo(-13, 3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#eaf2ff';
-  ctx.strokeStyle = '#3d5a80';
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(20, 0);
-  ctx.quadraticCurveTo(8, -8, -8, -7);
-  ctx.lineTo(-15, -4);
-  ctx.lineTo(-15, 4);
-  ctx.lineTo(-8, 7);
-  ctx.quadraticCurveTo(8, 8, 20, 0);
+  ctx.moveTo(28, 0);
+  ctx.quadraticCurveTo(18, -9, 4, -9.5);
+  ctx.lineTo(-13, -8.5);
+  ctx.lineTo(-17, -5);
+  ctx.lineTo(-17, 5);
+  ctx.lineTo(-13, 8.5);
+  ctx.lineTo(4, 9.5);
+  ctx.quadraticCurveTo(18, 9, 28, 0);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+  // Nose tip and body stripe in courier cyan/orange.
   ctx.fillStyle = '#37e0ff';
   ctx.beginPath();
-  ctx.ellipse(6, 0, 5.5, 3.4, 0, 0, 6.283);
+  ctx.moveTo(28, 0);
+  ctx.quadraticCurveTo(21, -6.4, 14, -8.2);
+  ctx.lineTo(14, 8.2);
+  ctx.quadraticCurveTo(21, 6.4, 28, 0);
+  ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#ffb347';
-  roundRect(ctx, -12, 5, 12, 5, 2);
+  ctx.fillStyle = '#ff8c42';
+  ctx.fillRect(-13, -8.5, 4.5, 17);
+  // Round porthole with a bright highlight: the classic rocket window.
+  ctx.fillStyle = '#123a5e';
+  ctx.beginPath();
+  ctx.arc(5, 0, 5.6, 0, 6.283);
+  ctx.fill();
+  ctx.fillStyle = '#37e0ff';
+  ctx.beginPath();
+  ctx.arc(5, 0, 4.2, 0, 6.283);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(3.6, -1.4, 1.5, 0, 6.283);
   ctx.fill();
   ctx.restore();
 }
@@ -747,12 +784,13 @@ function drawStarMap(ctx, state) {
     const here = nodeById(state.location);
     if (here) {
       const angle = state.location === 'station' ? -0.6 : Math.atan2(STATION.y - here.y, STATION.x - here.x);
-      // At the station the courier parks north-west in the one gap clear
-      // of Pale Moon's price pill and Verdant's disc; elsewhere it parks
-      // off the node's shoulder toward home.
+      // At the station the courier parks north in the one gap clear of
+      // Pale Moon's price pill and Verdant's disc (the rocket's swept
+      // fins reach wider than the old hull, so it sits a touch east);
+      // elsewhere it parks off the node's shoulder toward home.
       const parkDist = here.radius + 54;
-      const px = state.location === 'station' ? here.x - 24 : here.x + Math.cos(angle - 1.57) * parkDist;
-      const py = state.location === 'station' ? here.y - 72 : here.y + Math.sin(angle - 1.57) * parkDist;
+      const px = state.location === 'station' ? here.x - 8 : here.x + Math.cos(angle - 1.57) * parkDist;
+      const py = state.location === 'station' ? here.y - 80 : here.y + Math.sin(angle - 1.57) * parkDist;
       drawShip(ctx, px, py, angle, 2.3, false);
     }
   }

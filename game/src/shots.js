@@ -34,9 +34,10 @@ export function applyShot(state, shotName) {
   if (shotName === 'cover') {
     state.mode = 'title';
     state.time = 8;
-    // heroT 0.62 parks the big courier on the giant's bright limb, clear
-    // of the fuel badge below and the title block beside it.
-    state.heroT = 0.62;
+    // heroT 0.65 parks the big courier on the giant's bright limb, clear
+    // of the fuel badge below, the title block beside it, and the
+    // controls line its exhaust flame would otherwise cross.
+    state.heroT = 0.65;
     state.fuel = 74;
     state.credits = 160;
     state.daysLeft = 19;
